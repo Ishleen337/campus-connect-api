@@ -13,7 +13,7 @@ const SELECT_EVENTS = `
          e.seats,
          COUNT(r.id)::int AS registered
   FROM events e
-  JOIN rsvps r ON r.event_id = e.id
+  LEFT JOIN rsvps r ON r.event_id = e.id
 `;
 
 // Checks that :id is a positive whole number
