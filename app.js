@@ -10,6 +10,19 @@ import authRouter from './routes/auth.js';
 
 const app = express();
 
+// Trust Railway / reverse-proxy headers so express-rate-limit identifies client IPs accurately
+app.set('trust proxy', 1);
+
+const rawOrigins = process.env.CORS_ORIGINS || '*';
+const parsedOrigins = rawOrigins
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const corsOrigin =
+  parsedOrigins.length === 0 || (parsedOrigins.length === 1 && parsedOrigins[0] === '*')
+    ? '*'
+    : parsedOrigins;
+
 // Limit login attempts (skipped while tests are running)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -21,7 +34,7 @@ const loginLimiter = rateLimit({
 });
 
 // Middleware: runs on every request, in this order
-app.use(cors({ exposedHeaders: ['X-Total-Count', 'X-Cache'] }));
+app.use(cors({ origin: corsOrigin, exposedHeaders: ['X-Total-Count', 'X-Cache'] }));
 app.use(helmet());
 app.use(express.json());
 
